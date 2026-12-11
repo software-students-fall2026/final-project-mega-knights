@@ -1,5 +1,7 @@
 # ChoreCal
 
+## Description 
+
 Created so you can stop beefing with your roommates about why the trash has been piled to the brim for two weeks.
 
 One person makes a household / event and shares the link. Add chores and how often they happen. Everyone adds their name and the days they're free. Hit "Generate schedule" and the app splits everything up evenly and conveniently. Each person gets a Google Calendar link for their chores to easily add to their Google Calendars.
@@ -31,12 +33,16 @@ Households can also create a code, which they can use to reaccess the scheduler,
 - `calendar-service/`: makes the Google Calendar links.
 - MongoDB: stores the households, roommates, chores, and schedules.
 
-## Run it locally
+## Setup and Run
  
 TO BE FILLED IN ONCE WE DO THIS PART
  
 ## Environment variables
  
 TO BE FILLED IN ONCE WE HAVE AN ENV FILE
+
+## Starter Data
+
+## Example Configuration Files
 
  
