@@ -5,7 +5,7 @@
 Created so you can stop beefing with your roommates about why the trash has been piled to the brim for two weeks.
 
 One person makes a household / event and shares the link. Add chores and how often they happen. Everyone adds their name and the days they're free. Hit "Generate schedule" and the app splits everything up evenly and conveniently. Each person gets a Google Calendar link for their chores to easily add to their Google Calendars.
-Households can also create a code, which they can use to reaccess the scheduler, to regenerate their schedules. 
+Each household gets a code which they can use to reaccess the scheduler, to regenerate their schedules. This code / link to the scheduler is automatically added into their google calendar events.
 
 ## Badges (note these don't exist yet)
 
