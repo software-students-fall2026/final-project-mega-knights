@@ -2,4 +2,7 @@ DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
 def spread_slots(times_per_week):
+    if not 1 <= times_per_week <= 7:
+        raise ValueError("times_per_week must be between 1 and 7")
+
     return [DAYS[i * 7 // times_per_week] for i in range(times_per_week)]
