@@ -39,3 +39,9 @@ def test_spread_slots_gaps_differ_by_at_most_one(times):
 def test_spread_slots_rejects_out_of_range(times):
     with pytest.raises(ValueError):
         spread_slots(times)
+
+
+@pytest.mark.parametrize("times", ["2", 2.0, None, True])
+def test_spread_slots_rejects_non_integers(times):
+    with pytest.raises(TypeError):
+        spread_slots(times)
