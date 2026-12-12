@@ -18,6 +18,16 @@ def spread_slots(times_per_week):
 
 
 def assign(roommates, chores):
+    """Split chores across roommates, one slot at a time.
+
+    roommates: [{"name": str, "free_days": ["mon", ...]}]
+    chores: [{"name": str, "times_per_week": int,
+              "start_date": str, "end_date": str}]
+
+    Each slot from spread_slots goes to the roommate who is free that day and
+    has the fewest slots so far, with ties broken by name. Slots nobody is
+    free for go in "unassigned". Start and end dates pass through untouched.
+    """
     counts = {r["name"]: 0 for r in roommates}
     assignments = []
     unassigned = []
