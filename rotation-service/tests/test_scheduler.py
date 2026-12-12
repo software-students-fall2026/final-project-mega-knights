@@ -33,3 +33,9 @@ def test_spread_slots_gaps_differ_by_at_most_one(times):
     # include the wraparound gap from the last day back to next week's first
     gaps = [b - a for a, b in zip(idx, idx[1:])] + [idx[0] + 7 - idx[-1]]
     assert max(gaps) - min(gaps) <= 1
+
+
+@pytest.mark.parametrize("times", [0, -1, 8, 100])
+def test_spread_slots_rejects_out_of_range(times):
+    with pytest.raises(ValueError):
+        spread_slots(times)
