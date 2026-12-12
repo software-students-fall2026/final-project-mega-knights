@@ -15,3 +15,22 @@ def spread_slots(times_per_week):
         raise ValueError("times_per_week must be between 1 and 7")
 
     return [DAYS[i * 7 // times_per_week] for i in range(times_per_week)]
+
+
+def assign(roommates, chores):
+    counts = {r["name"]: 0 for r in roommates}
+    assignments = []
+
+    for chore in chores:
+        for day in spread_slots(chore["times_per_week"]):
+            person = min(counts, key=lambda name: (counts[name], name))
+            counts[person] += 1
+            assignments.append({
+                "chore": chore["name"],
+                "day": day,
+                "person": person,
+                "start_date": chore["start_date"],
+                "end_date": chore["end_date"],
+            })
+
+    return {"assignments": assignments, "unassigned": []}

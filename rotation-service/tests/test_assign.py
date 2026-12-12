@@ -1,0 +1,46 @@
+from scheduler import assign
+
+DATES = {"start_date": "2026-12-14", "end_date": "2027-05-15"}
+EVERY_DAY = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def chore(name, times):
+    return {"name": name, "times_per_week": times, **DATES}
+
+
+def people(*names, free_days=EVERY_DAY):
+    return [{"name": n, "free_days": list(free_days)} for n in names]
+
+
+def who_did(result):
+    return [(a["chore"], a["day"], a["person"]) for a in result["assignments"]]
+
+
+def test_single_roommate_gets_every_slot():
+    result = assign(people("alissa"), [chore("trash", 2)])
+    assert who_did(result) == [("trash", "mon", "alissa"), ("trash", "thu", "alissa")]
+    assert result["unassigned"] == []
+
+
+def test_tie_goes_to_name_first_alphabetically():
+    result = assign(people("pope", "adil"), [chore("trash", 1)])
+    assert who_did(result) == [("trash", "mon", "adil")]
+
+
+def test_fewest_chores_goes_next():
+    result = assign(people("adil", "pope"), [chore("trash", 2), chore("dishes", 2)])
+    assert who_did(result) == [
+        ("trash", "mon", "adil"),
+        ("trash", "thu", "pope"),
+        ("dishes", "mon", "adil"),
+        ("dishes", "thu", "pope"),
+    ]
+
+
+def test_load_stays_even():
+    roommates = people("adil", "alissa", "khidir", "pope")
+    chores = [chore("trash", 3), chore("dishes", 7), chore("floors", 2)]
+    result = assign(roommates, chores)
+    counts = [sum(a["person"] == r["name"] for a in result["assignments"]) for r in roommates]
+    assert sum(counts) == 12
+    assert max(counts) - min(counts) <= 1
