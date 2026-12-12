@@ -1,0 +1,17 @@
+"""Scheduling helpers for the rotation service."""
+
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def spread_slots(times_per_week):
+    """Return the days a chore should happen, spaced as evenly as possible.
+
+    Day i goes at index floor(i * 7 / n), so the gaps differ by at most one day.
+    Examples: 1 -> mon, 2 -> mon, thu, 3 -> mon, wed, fri, 7 -> every day.
+    """
+    if isinstance(times_per_week, bool) or not isinstance(times_per_week, int):
+        raise TypeError("times_per_week must be an integer")
+    if not 1 <= times_per_week <= 7:
+        raise ValueError("times_per_week must be between 1 and 7")
+
+    return [DAYS[i * 7 // times_per_week] for i in range(times_per_week)]
