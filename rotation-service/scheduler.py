@@ -20,17 +20,22 @@ def spread_slots(times_per_week):
 def assign(roommates, chores):
     counts = {r["name"]: 0 for r in roommates}
     assignments = []
+    unassigned = []
 
     for chore in chores:
         for day in spread_slots(chore["times_per_week"]):
-            person = min(counts, key=lambda name: (counts[name], name))
-            counts[person] += 1
-            assignments.append({
+            slot = {
                 "chore": chore["name"],
                 "day": day,
-                "person": person,
                 "start_date": chore["start_date"],
                 "end_date": chore["end_date"],
-            })
+            }
+            free = [r["name"] for r in roommates if day in r["free_days"]]
+            if not free:
+                unassigned.append(slot)
+                continue
+            person = min(free, key=lambda name: (counts[name], name))
+            counts[person] += 1
+            assignments.append({**slot, "person": person})
 
-    return {"assignments": assignments, "unassigned": []}
+    return {"assignments": assignments, "unassigned": unassigned}

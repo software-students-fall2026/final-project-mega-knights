@@ -44,3 +44,21 @@ def test_load_stays_even():
     counts = [sum(a["person"] == r["name"] for a in result["assignments"]) for r in roommates]
     assert sum(counts) == 12
     assert max(counts) - min(counts) <= 1
+
+
+def test_only_free_roommates_are_picked():
+    roommates = [
+        {"name": "adil", "free_days": ["mon"]},
+        {"name": "pope", "free_days": ["thu"]},
+    ]
+    result = assign(roommates, [chore("trash", 2)])
+    assert who_did(result) == [("trash", "mon", "adil"), ("trash", "thu", "pope")]
+
+
+def test_free_roommate_wins_even_with_more_chores():
+    roommates = [
+        {"name": "adil", "free_days": EVERY_DAY},
+        {"name": "pope", "free_days": ["tue"]},
+    ]
+    result = assign(roommates, [chore("trash", 2)])
+    assert who_did(result) == [("trash", "mon", "adil"), ("trash", "thu", "adil")]
