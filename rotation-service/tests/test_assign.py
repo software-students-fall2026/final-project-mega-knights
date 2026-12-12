@@ -62,3 +62,30 @@ def test_free_roommate_wins_even_with_more_chores():
     ]
     result = assign(roommates, [chore("trash", 2)])
     assert who_did(result) == [("trash", "mon", "adil"), ("trash", "thu", "adil")]
+
+
+def test_slot_nobody_is_free_for_is_unassigned():
+    roommates = people("adil", free_days=["mon"])
+    result = assign(roommates, [chore("trash", 2)])
+    assert who_did(result) == [("trash", "mon", "adil")]
+    assert result["unassigned"] == [{"chore": "trash", "day": "thu", **DATES}]
+
+
+def test_no_roommates_leaves_everything_unassigned():
+    result = assign([], [chore("trash", 2)])
+    assert result["assignments"] == []
+    assert [s["day"] for s in result["unassigned"]] == ["mon", "thu"]
+
+
+def test_no_chores_gives_empty_schedule():
+    assert assign(people("adil"), []) == {"assignments": [], "unassigned": []}
+
+
+def test_dates_pass_through_per_chore():
+    chores = [
+        {"name": "trash", "times_per_week": 1, "start_date": "2026-12-14", "end_date": "2027-01-31"},
+        {"name": "dishes", "times_per_week": 1, "start_date": "2027-02-01", "end_date": "2027-05-15"},
+    ]
+    result = assign(people("adil"), chores)
+    dates = [(a["chore"], a["start_date"], a["end_date"]) for a in result["assignments"]]
+    assert dates == [("trash", "2026-12-14", "2027-01-31"), ("dishes", "2027-02-01", "2027-05-15")]
