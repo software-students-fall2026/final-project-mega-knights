@@ -10,7 +10,7 @@ services:
     image: ${DOCKERHUB_USERNAME:-local}/web-app:latest
     build: ./web-app
     ports:
-      - "5000:5000"
+      - "5050:5000"
     env_file: .env
     environment:
       MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/chorecal}
