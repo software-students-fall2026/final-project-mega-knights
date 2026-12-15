@@ -65,4 +65,9 @@
   </p>
   <p><button type="submit">Add chore</button></p>
 </form>
+
+<h3>Generate schedule</h3>
+<form action="/h/{{ household.slug }}/generate" method="post">
+  <button type="submit">Generate schedule</button>
+</form>
 {% endblock %}

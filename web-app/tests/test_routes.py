@@ -1,5 +1,6 @@
 import mongomock
 from app import create_app
+import app as app_module
 
 def make_client():
     database = mongomock.MongoClient().chorecal
@@ -164,3 +165,121 @@ def test_add_chore_rejects_end_date_before_start_date():
 
     assert response.status_code == 400
     assert database.chores.count_documents({}) == 0
+
+def test_generate_schedule_calls_services_and_saves_result(monkeypatch):
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+    client.post(
+        "/h/" + slug + "/roommates",
+        data={"name": "Adil", "free_days": ["mon"]},
+    )
+    client.post(
+        "/h/" + slug + "/chores",
+        data={
+            "name": "Trash",
+            "times_per_week": "1",
+            "start_date": "2026-12-14",
+            "end_date": "2027-01-31",
+        },
+    )
+
+    calls = {}
+
+    def fake_rotation(roommates, chores):
+        calls["roommates"] = roommates
+        calls["chores"] = chores
+        return {
+            "assignments": [{
+                "person": "Adil",
+                "chore": "Trash",
+                "day": "mon",
+                "start_date": "2026-12-14",
+                "end_date": "2027-01-31",
+            }],
+            "unassigned": [],
+        }
+
+    def fake_calendar(assignments, edit_url):
+        calls["assignments"] = assignments
+        calls["edit_url"] = edit_url
+        return {
+            "Adil": [{
+                "chore": "Trash",
+                "day": "mon",
+                "url": "https://calendar.example/link",
+            }]
+        }
+
+    monkeypatch.setattr(app_module, "call_rotation", fake_rotation)
+    monkeypatch.setattr(app_module, "call_calendar", fake_calendar)
+
+    response = client.post("/h/" + slug + "/generate")
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/h/" + slug + "/schedule"
+    assert calls["roommates"] == [{"name": "Adil", "free_days": ["mon"]}]
+    assert calls["chores"][0]["name"] == "Trash"
+    assert calls["edit_url"].endswith("/h/" + slug)
+
+    schedule = database.schedules.find_one()
+    assert schedule["assignments"][0]["person"] == "Adil"
+    assert schedule["unassigned"] == []
+    assert schedule["links"]["Adil"][0]["url"] == "https://calendar.example/link"
+
+def test_generate_schedule_rejects_missing_household():
+    client, _ = make_client()
+    response = client.post("/h/nope-1234/generate")
+    assert response.status_code == 404
+
+def test_generate_schedule_requires_roommates(monkeypatch):
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+
+    response = client.post("/h/" + slug + "/generate")
+
+    assert response.status_code == 400
+    assert b"Add at least one roommate" in response.data
+
+def test_generate_schedule_requires_chores(monkeypatch):
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+    client.post(
+        "/h/" + slug + "/roommates",
+        data={"name": "Adil", "free_days": ["mon"]},
+    )
+
+    response = client.post("/h/" + slug + "/generate")
+
+    assert response.status_code == 400
+    assert b"Add at least one chore" in response.data
+
+def test_generate_schedule_handles_service_failure(monkeypatch):
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+    client.post(
+        "/h/" + slug + "/roommates",
+        data={"name": "Adil", "free_days": ["mon"]},
+    )
+    client.post(
+        "/h/" + slug + "/chores",
+        data={
+            "name": "Trash",
+            "times_per_week": "1",
+            "start_date": "2026-12-14",
+            "end_date": "2027-01-31",
+        },
+    )
+
+    def fail_rotation(roommates, chores):
+        raise app_module.ServiceError("rotation unavailable")
+
+    monkeypatch.setattr(app_module, "call_rotation", fail_rotation)
+
+    response = client.post("/h/" + slug + "/generate")
+
+    assert response.status_code == 502
+    assert b"rotation unavailable" in response.data
