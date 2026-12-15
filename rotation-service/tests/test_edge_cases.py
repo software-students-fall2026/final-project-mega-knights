@@ -44,3 +44,26 @@ def test_no_roommates_and_no_chores(client):
     response = post(client, [], [])
     assert response.status_code == 200
     assert response.get_json() == {"assignments": [], "unassigned": []}
+
+
+@pytest.mark.parametrize("times", [0, -1, 8, 14])
+def test_times_per_week_out_of_range_is_rejected(client, times):
+    roommates = [{"name": "adil", "free_days": EVERY_DAY}]
+    response = post(client, roommates, [chore("trash", times)])
+    assert response.status_code == 400
+    assert "times_per_week" in response.get_json()["error"]
+
+
+def test_bad_chore_names_its_position(client):
+    roommates = [{"name": "adil", "free_days": EVERY_DAY}]
+    response = post(client, roommates, [chore("trash", 2), chore("dishes", 8)])
+    assert response.status_code == 400
+    assert response.get_json()["error"].startswith("chores[1]")
+
+
+@pytest.mark.parametrize("times", [1, 7])
+def test_times_per_week_bounds_are_accepted(client, times):
+    roommates = [{"name": "adil", "free_days": EVERY_DAY}]
+    response = post(client, roommates, [chore("trash", times)])
+    assert response.status_code == 200
+    assert len(response.get_json()["assignments"]) == times
