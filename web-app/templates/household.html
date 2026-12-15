@@ -70,4 +70,5 @@
 <form action="/h/{{ household.slug }}/generate" method="post">
   <button type="submit">Generate schedule</button>
 </form>
+<p><a href="{{ url_for('schedule_page', slug=household.slug) }}">View schedule</a></p>
 {% endblock %}

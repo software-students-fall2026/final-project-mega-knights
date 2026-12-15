@@ -197,7 +197,12 @@ def test_generate_schedule_calls_services_and_saves_result(monkeypatch):
                 "start_date": "2026-12-14",
                 "end_date": "2027-01-31",
             }],
-            "unassigned": [],
+            "unassigned": [{
+                "chore": "Trash",
+                "day": "thu",
+                "start_date": "2026-12-14",
+                "end_date": "2027-01-31",
+            }],
         }
 
     def fake_calendar(assignments, edit_url):
@@ -224,8 +229,16 @@ def test_generate_schedule_calls_services_and_saves_result(monkeypatch):
 
     schedule = database.schedules.find_one()
     assert schedule["assignments"][0]["person"] == "Adil"
-    assert schedule["unassigned"] == []
+    assert schedule["unassigned"][0]["day"] == "thu"
     assert schedule["links"]["Adil"][0]["url"] == "https://calendar.example/link"
+
+    result = client.get(response.headers["Location"])
+    assert result.status_code == 200
+    assert b"Adil" in result.data
+    assert b"Trash on Mon" in result.data
+    assert b'href="https://calendar.example/link"' in result.data
+    assert b"Unassigned chores" in result.data
+    assert b"Trash on Thu" in result.data
 
 def test_generate_schedule_rejects_missing_household():
     client, _ = make_client()

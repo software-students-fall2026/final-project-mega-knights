@@ -7,6 +7,7 @@ from db import (
     create_household,
     get_db,
     get_household,
+    get_schedule,
     list_chores,
     list_roommates,
     save_schedule,
@@ -208,6 +209,20 @@ def create_app(db=None):
             links,
         )
         return redirect("/h/" + slug + "/schedule")
+
+    @app.route("/h/<slug>/schedule")
+    def schedule_page(slug):
+        db = app.config["DB"]
+        household = get_household(db, slug)
+        if household is None:
+            abort(404)
+
+        return render_template(
+            "schedule.html",
+            household=household,
+            schedule=get_schedule(db, household["_id"]),
+            roommates=list_roommates(db, household["_id"]),
+        )
 
     return app
 
