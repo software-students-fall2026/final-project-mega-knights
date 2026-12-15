@@ -20,13 +20,17 @@
   {% for roommate in roommates %}
   <section>
     <h3>{{ roommate.name }}</h3>
-    {% set chores = schedule.links.get(roommate.name, []) %}
+    {% set chores = assignments.get(roommate.name, []) %}
+    {% set links = schedule.links.get(roommate.name, []) %}
     {% if chores %}
     <ul>
       {% for chore in chores %}
       <li>
-        {{ chore.chore }} on {{ chore.day | capitalize }}
-        <a class="calendar-link" href="{{ chore.url }}">Add to Google Calendar</a>
+        <strong>{{ chore.chore }}</strong> · Every {{ day_names[chore.day] }}
+        ({{ chore.start_date }} to {{ chore.end_date }})
+        {% if loop.index0 < links | length %}
+        <a class="calendar-link" href="{{ links[loop.index0].url }}">Add to Google Calendar</a>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>

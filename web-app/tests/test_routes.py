@@ -235,7 +235,9 @@ def test_generate_schedule_calls_services_and_saves_result(monkeypatch):
     result = client.get(response.headers["Location"])
     assert result.status_code == 200
     assert b"Adil" in result.data
-    assert b"Trash on Mon" in result.data
+    assert b"<strong>Trash</strong>" in result.data
+    assert b"Every Monday" in result.data
+    assert b"2026-12-14 to 2027-01-31" in result.data
     assert b'href="https://calendar.example/link"' in result.data
     assert b"Unassigned chores" in result.data
     assert b"Trash on Thu" in result.data

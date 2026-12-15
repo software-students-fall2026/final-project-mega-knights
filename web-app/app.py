@@ -15,6 +15,9 @@ from db import (
 from services import ServiceError, call_calendar, call_rotation
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+DAY_NAMES = dict(zip(DAYS, [
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+]))
 
 def create_app(db=None):
     app = Flask(__name__)
@@ -217,11 +220,19 @@ def create_app(db=None):
         if household is None:
             abort(404)
 
+        schedule = get_schedule(db, household["_id"])
+        assignments = {}
+        if schedule:
+            for slot in schedule["assignments"]:
+                assignments.setdefault(slot["person"], []).append(slot)
+
         return render_template(
             "schedule.html",
             household=household,
-            schedule=get_schedule(db, household["_id"]),
+            schedule=schedule,
             roommates=list_roommates(db, household["_id"]),
+            assignments=assignments,
+            day_names=DAY_NAMES,
         )
 
     return app
