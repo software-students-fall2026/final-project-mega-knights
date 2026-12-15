@@ -70,6 +70,64 @@ python -m pytest --cov=. --cov-report=term-missing
 
 CI runs the same tests and fails the build if coverage drops below 80%.
 
+**API**
+
+`GET /health` returns `{"status": "ok"}`.
+
+`POST /assign` takes roommates and chores and returns the schedule:
+
+```bash
+curl -X POST localhost:5001/assign \
+  -H "Content-Type: application/json" \
+  -d '{
+    "roommates": [
+      {"name": "alissa", "free_days": ["mon", "thu"]},
+      {"name": "khidir", "free_days": ["mon", "wed"]}
+    ],
+    "chores": [
+      {"name": "trash", "times_per_week": 2, "start_date": "2026-12-15", "end_date": "2027-05-15"},
+      {"name": "dishes", "times_per_week": 3, "start_date": "2026-12-15", "end_date": "2027-05-15"}
+    ]
+  }'
+```
+
+```json
+{
+  "assignments": [
+    {"chore": "trash", "day": "mon", "person": "alissa", "start_date": "2026-12-15", "end_date": "2027-05-15"},
+    {"chore": "trash", "day": "thu", "person": "alissa", "start_date": "2026-12-15", "end_date": "2027-05-15"},
+    {"chore": "dishes", "day": "mon", "person": "khidir", "start_date": "2026-12-15", "end_date": "2027-05-15"},
+    {"chore": "dishes", "day": "wed", "person": "khidir", "start_date": "2026-12-15", "end_date": "2027-05-15"}
+  ],
+  "unassigned": [
+    {"chore": "dishes", "day": "fri", "start_date": "2026-12-15", "end_date": "2027-05-15"}
+  ]
+}
+```
+
+Days are `mon` through `sun`, and dates are `YYYY-MM-DD`. Each chore's dates are copied onto its slots unchanged.
+
+How often a chore happens decides its days:
+
+| times per week | days |
+|---|---|
+| 1 | mon |
+| 2 | mon, thu |
+| 3 | mon, wed, fri |
+| 4 | mon, tue, thu, sat |
+| 5 | mon, tue, wed, fri, sat |
+| 6 | mon to sat |
+| 7 | every day |
+
+Bad requests get a `400` with an `error` message, for example `{"error": "chores[0]: 'times_per_week' must be a whole number from 1 to 7"}`. That happens when:
+
+- the body is missing or is not valid JSON
+- `roommates` or `chores` is not a list
+- a roommate has no name, a duplicate name, or a day that is not `mon` to `sun`
+- a chore has no name, `times_per_week` is not a whole number from 1 to 7, a date is not `YYYY-MM-DD`, or `end_date` is before `start_date`
+
+An empty `roommates` list is allowed and returns every slot as `unassigned`.
+
 ## Setup and Run
  
 TO BE FILLED IN ONCE WE DO THIS PART
