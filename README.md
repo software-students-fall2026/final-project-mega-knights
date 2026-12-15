@@ -16,7 +16,7 @@ Each household gets a code which they can use to reaccess the scheduler, to rege
 ## Docker Hub images
 
 - web-app: LINK TBD
-- rotation-service: LINK TBD
+- rotation-service: https://hub.docker.com/r/khidirahmed/rotation-service
 - calendar-service: LINK TBD
 
 ## Team
@@ -32,6 +32,101 @@ Each household gets a code which they can use to reaccess the scheduler, to rege
 - `rotation-service/`: `POST /assign` picks who does what and when. 
 - `calendar-service/`: makes the Google Calendar links.
 - MongoDB: stores the households, roommates, chores, and schedules.
+
+## Services
+
+### rotation-service
+
+Decides who does which chore on which day. Each chore is spread evenly across the week (2 times a week is Monday and Thursday), and each slot goes to the roommate who is free that day and has the fewest chores so far, with ties going alphabetically. Slots nobody is free for come back as `unassigned` so the web app can warn about them.
+
+- Port: `5001`
+- Environment variables: none
+- Code: `app.py` (routes), `scheduler.py` (`spread_slots`, `assign`), `validation.py` (request checks)
+
+**Run it with the rest of the app** from the repo root:
+
+```bash
+docker compose up --build rotation-service
+```
+
+**Run it on its own:**
+
+```bash
+cd rotation-service
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Then check it with `curl localhost:5001/health`, which returns `{"status": "ok"}`.
+
+**Test it:**
+
+```bash
+cd rotation-service
+python -m pytest --cov=. --cov-report=term-missing
+```
+
+CI runs the same tests and fails the build if coverage drops below 80%.
+
+**API**
+
+`GET /health` returns `{"status": "ok"}`.
+
+`POST /assign` takes roommates and chores and returns the schedule:
+
+```bash
+curl -X POST localhost:5001/assign \
+  -H "Content-Type: application/json" \
+  -d '{
+    "roommates": [
+      {"name": "alissa", "free_days": ["mon", "thu"]},
+      {"name": "khidir", "free_days": ["mon", "wed"]}
+    ],
+    "chores": [
+      {"name": "trash", "times_per_week": 2, "start_date": "2026-12-15", "end_date": "2027-05-15"},
+      {"name": "dishes", "times_per_week": 3, "start_date": "2026-12-15", "end_date": "2027-05-15"}
+    ]
+  }'
+```
+
+```json
+{
+  "assignments": [
+    {"chore": "trash", "day": "mon", "person": "alissa", "start_date": "2026-12-15", "end_date": "2027-05-15"},
+    {"chore": "trash", "day": "thu", "person": "alissa", "start_date": "2026-12-15", "end_date": "2027-05-15"},
+    {"chore": "dishes", "day": "mon", "person": "khidir", "start_date": "2026-12-15", "end_date": "2027-05-15"},
+    {"chore": "dishes", "day": "wed", "person": "khidir", "start_date": "2026-12-15", "end_date": "2027-05-15"}
+  ],
+  "unassigned": [
+    {"chore": "dishes", "day": "fri", "start_date": "2026-12-15", "end_date": "2027-05-15"}
+  ]
+}
+```
+
+Days are `mon` through `sun`, and dates are `YYYY-MM-DD`. Each chore's dates are copied onto its slots unchanged.
+
+How often a chore happens decides its days:
+
+| times per week | days |
+|---|---|
+| 1 | mon |
+| 2 | mon, thu |
+| 3 | mon, wed, fri |
+| 4 | mon, tue, thu, sat |
+| 5 | mon, tue, wed, fri, sat |
+| 6 | mon to sat |
+| 7 | every day |
+
+Bad requests get a `400` with an `error` message, for example `{"error": "chores[0]: 'times_per_week' must be a whole number from 1 to 7"}`. That happens when:
+
+- the body is missing or is not valid JSON
+- `roommates` or `chores` is not a list
+- a roommate has no name, a duplicate name, or a day that is not `mon` to `sun`
+- a chore has no name, `times_per_week` is not a whole number from 1 to 7, a date is not `YYYY-MM-DD`, or `end_date` is before `start_date`
+
+An empty `roommates` list is allowed and returns every slot as `unassigned`.
 
 ## Setup and Run
  
