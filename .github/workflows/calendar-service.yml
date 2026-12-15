@@ -76,5 +76,5 @@ jobs:
           key: ${{ secrets.DO_SSH_KEY }}
           script: |
             cd ~/final-project-mega-knights
-            docker compose pull ${{ env.SERVICE }}
-            docker compose up -d --no-deps ${{ env.SERVICE }}
+            docker compose pull web-app rotation-service calendar-service
+            docker compose up -d --remove-orphans

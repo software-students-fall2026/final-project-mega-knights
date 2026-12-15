@@ -7,6 +7,7 @@ services:
       - mongo-data:/data/db
 
   web-app:
+    image: ${DOCKERHUB_USERNAME:-local}/web-app:latest
     build: ./web-app
     ports:
       - "5000:5000"
@@ -19,16 +20,21 @@ services:
       - mongo
       - rotation-service
       - calendar-service
+    restart: unless-stopped
 
   rotation-service:
+    image: ${DOCKERHUB_USERNAME:-local}/rotation-service:latest
     build: ./rotation-service
     ports:
       - "5001:5001"
+    restart: unless-stopped
 
   calendar-service:
+    image: ${DOCKERHUB_USERNAME:-local}/calendar-service:latest
     build: ./calendar-service
     ports:
       - "5002:5002"
+    restart: unless-stopped
 
 volumes:
   mongo-data:
