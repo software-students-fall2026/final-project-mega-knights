@@ -38,7 +38,10 @@ def validate_links_request(data):
             raise ValueError("Invalid weekday")
 
         try:
-            date.fromisoformat(assignment["start_date"])
-            date.fromisoformat(assignment["end_date"])
+            start = date.fromisoformat(assignment["start_date"])
+            end = date.fromisoformat(assignment["end_date"])
         except ValueError:
             raise ValueError("Invalid date format") from None
+
+        if end < start:
+            raise ValueError("End date cannot be before start date")
