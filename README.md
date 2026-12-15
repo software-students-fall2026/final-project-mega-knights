@@ -129,12 +129,30 @@ Bad requests get a `400` with an `error` message, for example `{"error": "chores
 An empty `roommates` list is allowed and returns every slot as `unassigned`.
 
 ## Setup and Run
- 
-TO BE FILLED IN ONCE WE DO THIS PART
+
+For a local build and run:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Open `http://localhost:5000`.
+
+To pull and run Docker Hub images on a server, set `DOCKERHUB_USERNAME` in `.env`, then run:
+
+```bash
+docker compose pull web-app rotation-service calendar-service
+docker compose up -d --remove-orphans
+docker compose ps
+```
  
 ## Environment variables
- 
-TO BE FILLED IN ONCE WE HAVE AN ENV FILE
+
+- `MONGO_URI`: MongoDB connection string. The Compose default is `mongodb://mongo:27017/chorecal`.
+- `ROTATION_URL`: rotation service URL. The Compose default is `http://rotation-service:5001`.
+- `CALENDAR_URL`: calendar service URL. The Compose default is `http://calendar-service:5002`.
+- `DOCKERHUB_USERNAME`: username used for the three application image names.
 
 ## Starter Data
 
