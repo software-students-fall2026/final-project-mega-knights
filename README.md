@@ -16,7 +16,7 @@ Each household gets a code which they can use to reaccess the scheduler, to rege
 ## Docker Hub images
 
 - web-app: LINK TBD
-- rotation-service: LINK TBD
+- rotation-service: https://hub.docker.com/r/khidirahmed/rotation-service
 - calendar-service: LINK TBD
 
 ## Team
