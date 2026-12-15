@@ -58,3 +58,20 @@ def add_chore(db, household_id, name, times_per_week, start_date, end_date):
 def list_chores(db, household_id):
     # returns this household's chores in the order they were added
     return list(db.chores.find({"household_id": household_id}))
+
+def save_schedule(db, household_id, assignments, unassigned, links):
+    schedule = {
+        "household_id": household_id,
+        "assignments": assignments,
+        "unassigned": unassigned,
+        "links": links,
+    }
+    db.schedules.replace_one(
+        {"household_id": household_id},
+        schedule,
+        upsert=True,
+    )
+    return schedule
+
+def get_schedule(db, household_id):
+    return db.schedules.find_one({"household_id": household_id})

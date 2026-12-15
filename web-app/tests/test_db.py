@@ -82,3 +82,41 @@ def test_list_chores_only_shows_that_household():
     names = [chore["name"] for chore in db.list_chores(database, ours["_id"])]
 
     assert names == ["Trash", "Dishes"]
+
+def test_save_and_get_schedule():
+    database = fake_db()
+    household = db.create_household(database, "ours")
+    assignments = [{"person": "Adil", "chore": "Trash", "day": "mon"}]
+    unassigned = [{"chore": "Dishes", "day": "sun"}]
+    links = {"Adil": [{"chore": "Trash", "url": "https://example.com"}]}
+
+    saved = db.save_schedule(
+        database,
+        household["_id"],
+        assignments,
+        unassigned,
+        links,
+    )
+    loaded = db.get_schedule(database, household["_id"])
+
+    assert saved["household_id"] == household["_id"]
+    assert loaded["assignments"] == assignments
+    assert loaded["unassigned"] == unassigned
+    assert loaded["links"] == links
+
+def test_save_schedule_replaces_existing_schedule():
+    database = fake_db()
+    household = db.create_household(database, "ours")
+    db.save_schedule(database, household["_id"], [], [], {})
+    db.save_schedule(
+        database,
+        household["_id"],
+        [{"person": "Pope", "chore": "Dishes", "day": "tue"}],
+        [],
+        {},
+    )
+
+    loaded = db.get_schedule(database, household["_id"])
+
+    assert loaded["assignments"][0]["person"] == "Pope"
+    assert database.schedules.count_documents({"household_id": household["_id"]}) == 1

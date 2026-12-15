@@ -9,7 +9,9 @@ from db import (
     get_household,
     list_chores,
     list_roommates,
+    save_schedule,
 )
+from services import ServiceError, call_calendar, call_rotation
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
@@ -138,6 +140,74 @@ def create_app(db=None):
             return render_template("index.html", error="No household found with that code."), 404
 
         return redirect("/h/" + code)
+
+    @app.route("/h/<slug>/generate", methods=["POST"])
+    def generate_schedule(slug):
+        household = get_household(app.config["DB"], slug)
+        if household is None:
+            abort(404)
+
+        roommates = list_roommates(app.config["DB"], household["_id"])
+        chores = list_chores(app.config["DB"], household["_id"])
+
+        if not roommates:
+            return render_template(
+                "household.html",
+                household=household,
+                roommates=roommates,
+                chores=chores,
+                days=DAYS,
+                error="Add at least one roommate before generating a schedule.",
+            ), 400
+        if not chores:
+            return render_template(
+                "household.html",
+                household=household,
+                roommates=roommates,
+                chores=chores,
+                days=DAYS,
+                error="Add at least one chore before generating a schedule.",
+            ), 400
+
+        rotation_roommates = [
+            {"name": roommate["name"], "free_days": roommate["free_days"]}
+            for roommate in roommates
+        ]
+        rotation_chores = [
+            {
+                "name": chore["name"],
+                "times_per_week": chore["times_per_week"],
+                "start_date": chore["start_date"],
+                "end_date": chore["end_date"],
+            }
+            for chore in chores
+        ]
+        edit_url = request.url_root.rstrip("/") + "/h/" + slug
+
+        try:
+            rotation = call_rotation(rotation_roommates, rotation_chores)
+            links = call_calendar(
+                rotation["assignments"],
+                edit_url,
+            )
+        except (KeyError, ServiceError) as exc:
+            return render_template(
+                "household.html",
+                household=household,
+                roommates=roommates,
+                chores=chores,
+                days=DAYS,
+                error=f"Could not generate schedule: {exc}",
+            ), 502
+
+        save_schedule(
+            app.config["DB"],
+            household["_id"],
+            rotation["assignments"],
+            rotation["unassigned"],
+            links,
+        )
+        return redirect("/h/" + slug + "/schedule")
 
     return app
 
