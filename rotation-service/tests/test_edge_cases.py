@@ -67,3 +67,39 @@ def test_times_per_week_bounds_are_accepted(client, times):
     response = post(client, roommates, [chore("trash", times)])
     assert response.status_code == 200
     assert len(response.get_json()["assignments"]) == times
+
+
+def test_nobody_free_any_day_leaves_everything_unassigned(client):
+    roommates = [
+        {"name": "adil", "free_days": []},
+        {"name": "pope", "free_days": []},
+    ]
+    response = post(client, roommates, [chore("trash", 3)])
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["assignments"] == []
+    assert [s["day"] for s in data["unassigned"]] == ["mon", "wed", "fri"]
+
+
+def test_only_days_with_someone_free_get_assigned(client):
+    roommates = [{"name": "adil", "free_days": ["mon", "tue", "wed"]}]
+    response = post(client, roommates, [chore("dishes", 7)])
+    data = response.get_json()
+    assert [a["day"] for a in data["assignments"]] == ["mon", "tue", "wed"]
+    assert [s["day"] for s in data["unassigned"]] == ["thu", "fri", "sat", "sun"]
+
+
+def test_roommate_with_no_free_days_gets_nothing(client):
+    roommates = [
+        {"name": "adil", "free_days": []},
+        {"name": "pope", "free_days": EVERY_DAY},
+    ]
+    response = post(client, roommates, [chore("trash", 2), chore("dishes", 2)])
+    data = response.get_json()
+    assert {a["person"] for a in data["assignments"]} == {"pope"}
+    assert data["unassigned"] == []
+
+
+def test_unassigned_slots_keep_chore_dates(client):
+    response = post(client, [], [chore("trash", 1)])
+    assert response.get_json()["unassigned"] == [{"chore": "trash", "day": "mon", **DATES}]
