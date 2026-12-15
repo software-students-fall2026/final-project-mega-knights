@@ -11,6 +11,10 @@ services:
     ports:
       - "5000:5000"
     env_file: .env
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/chorecal}
+      ROTATION_URL: ${ROTATION_URL:-http://rotation-service:5001}
+      CALENDAR_URL: ${CALENDAR_URL:-http://calendar-service:5002}
     depends_on:
       - mongo
       - rotation-service
