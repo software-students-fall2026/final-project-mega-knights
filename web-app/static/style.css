@@ -16,6 +16,11 @@ input {
   padding: 5px;
 }
 button {
+  appearance: none;
+  background-color: #eee;
+  color: #222;
+  border: 1px solid #aaa;
+  border-radius: 4px;
   padding: 5px 10px;
 }
 .error {

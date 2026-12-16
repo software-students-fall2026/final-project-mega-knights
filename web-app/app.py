@@ -1,5 +1,6 @@
 import os
 from datetime import date
+from bson import ObjectId
 from flask import Flask, abort, redirect, render_template, request
 from db import (
     add_chore,
@@ -7,6 +8,7 @@ from db import (
     create_household,
     get_db,
     get_household,
+    get_schedule,
     list_chores,
     list_roommates,
     save_schedule,
@@ -14,6 +16,9 @@ from db import (
 from services import ServiceError, call_calendar, call_rotation
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+DAY_NAMES = dict(zip(DAYS, [
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+]))
 
 def create_app(db=None):
     app = Flask(__name__)
@@ -53,14 +58,18 @@ def create_app(db=None):
         )
 
     @app.route("/h/<slug>/roommates", methods=["POST"])
-    def new_roommate(slug):
-        household = get_household(app.config["DB"], slug)
+    @app.route("/h/<slug>/roommates/<roommate_id>/edit", methods=["POST"])
+    def new_roommate(slug, roommate_id=None):
+        db = app.config["DB"]
+        household = get_household(db, slug)
         if household is None:
             abort(404)
 
         name = request.form.get("name", "").strip()
         # no name, just go back to the household page
         if name == "":
+            if roommate_id is not None:
+                abort(400, "Enter a roommate name.")
             return redirect("/h/" + slug)
         picked = request.form.getlist("free_days")
         free_days = [day for day in DAYS if day in picked]
@@ -77,12 +86,24 @@ def create_app(db=None):
                 error="Pick at least one day you're free.",
             ), 400
 
-        add_roommate(app.config["DB"], household["_id"], name, free_days)
+        if roommate_id is None:
+            add_roommate(db, household["_id"], name, free_days)
+        else:
+            if not ObjectId.is_valid(roommate_id):
+                abort(404)
+            result = db.roommates.update_one(
+                {"_id": ObjectId(roommate_id), "household_id": household["_id"]},
+                {"$set": {"name": name, "free_days": free_days}},
+            )
+            if not result.matched_count:
+                abort(404)
         return redirect("/h/" + slug)
 
     @app.route("/h/<slug>/chores", methods=["POST"])
-    def new_chore(slug):
-        household = get_household(app.config["DB"], slug)
+    @app.route("/h/<slug>/chores/<chore_id>/edit", methods=["POST"])
+    def new_chore(slug, chore_id=None):
+        db = app.config["DB"]
+        household = get_household(db, slug)
         if household is None:
             abort(404)
 
@@ -120,16 +141,44 @@ def create_app(db=None):
                 error="Enter a chore name, 1-7 times per week, and valid dates.",
             ), 400
 
-        add_chore(
-            app.config["DB"],
-            household["_id"],
-            name,
-            times_per_week,
-            start_date,
-            end_date,
-        )
+        if chore_id is None:
+            add_chore(db, household["_id"], name, times_per_week, start_date, end_date)
+        else:
+            if not ObjectId.is_valid(chore_id):
+                abort(404)
+            result = db.chores.update_one(
+                {"_id": ObjectId(chore_id), "household_id": household["_id"]},
+                {"$set": {
+                    "name": name,
+                    "times_per_week": times_per_week,
+                    "start_date": start_date,
+                    "end_date": end_date,
+                }},
+            )
+            if not result.matched_count:
+                abort(404)
         return redirect("/h/" + slug)
     
+    @app.route(
+        "/h/<slug>/<any(roommates, chores):collection>/<item_id>/delete",
+        methods=["POST"],
+    )
+    def delete_item(slug, collection, item_id):
+        db = app.config["DB"]
+        household = get_household(db, slug)
+        if household is None or not ObjectId.is_valid(item_id):
+            abort(404)
+
+        household_filter = {"household_id": household["_id"]}
+        result = db[collection].delete_one(
+            {"_id": ObjectId(item_id), **household_filter}
+        )
+        if not result.deleted_count:
+            abort(404)
+        if db[collection].find_one(household_filter) is None:
+            db.schedules.delete_one(household_filter)
+        return redirect("/h/" + slug)
+
     @app.route("/join")
     def join():
         # codes are lowercase, and pasting can add extra spaces
@@ -208,6 +257,33 @@ def create_app(db=None):
             links,
         )
         return redirect("/h/" + slug + "/schedule")
+
+    @app.route("/h/<slug>/schedule")
+    def schedule_page(slug):
+        db = app.config["DB"]
+        household = get_household(db, slug)
+        if household is None:
+            abort(404)
+
+        schedule = get_schedule(db, household["_id"])
+        assignments = {}
+        if schedule:
+            for slot in schedule["assignments"]:
+                assignments.setdefault(slot["person"], []).append(slot)
+        roommates = list_roommates(db, household["_id"])
+        current_names = {roommate["name"] for roommate in roommates}
+        for name in assignments:
+            if name not in current_names:
+                roommates.append({"name": name})
+
+        return render_template(
+            "schedule.html",
+            household=household,
+            schedule=schedule,
+            roommates=roommates,
+            assignments=assignments,
+            day_names=DAY_NAMES,
+        )
 
     return app
 

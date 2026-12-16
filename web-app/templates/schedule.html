@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>{{ household.name }} schedule</h2>
+<p><a href="{{ url_for('household_page', slug=household.slug) }}">Back to household</a></p>
+
+{% if schedule %}
+  {% if schedule.unassigned %}
+  <section class="warning">
+    <h3>Unassigned chores</h3>
+    <p>No roommate was free for these chores:</p>
+    <ul>
+      {% for slot in schedule.unassigned %}
+      <li>{{ slot.chore }} on {{ slot.day | capitalize }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% for roommate in roommates %}
+  <section>
+    <h3>{{ roommate.name }}</h3>
+    {% set chores = assignments.get(roommate.name, []) %}
+    {% set links = schedule.links.get(roommate.name, []) %}
+    {% if chores %}
+    <ul>
+      {% for chore in chores %}
+      <li>
+        <strong>{{ chore.chore }}</strong> · Every {{ day_names[chore.day] }}
+        ({{ chore.start_date }} to {{ chore.end_date }})
+        {% if loop.index0 < links | length %}
+        <a class="calendar-link" href="{{ links[loop.index0].url }}">Add to Google Calendar</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No chores assigned.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+{% else %}
+<p>No schedule yet. Go back to the household to generate one.</p>
+{% endif %}
+{% endblock %}
