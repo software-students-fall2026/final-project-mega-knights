@@ -125,3 +125,33 @@ form[id^="delete-"] {
   padding: 8px 10px;
 }
 
+.warning {
+  background: #fff4dc;
+  border: 1px solid #e8c770;
+  border-radius: 6px;
+  padding: 4px 14px 10px;
+  margin-bottom: 16px;
+}
+.warning h3 {
+  border-bottom: none;
+  margin-top: 8px;
+}
+.warning li {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  margin: 0;
+}
+
+.calendar-link {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 14px;
+  padding: 2px 8px;
+  border: 1px solid #2c4a7a;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.calendar-link:hover {
+  background: #e6ecf5;
+}
