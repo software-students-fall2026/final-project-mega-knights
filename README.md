@@ -35,6 +35,27 @@ Each household gets a code which they can use to reaccess the scheduler, to rege
 
 ## Services
 
+### web-app
+
+The Flask app lets users manage households, roommates, and chores, then generates schedules and Google Calendar links using the other services.
+
+- Port: `5050` on the host (`5000` inside the container)
+- Environment variables: `MONGO_URI`, `ROTATION_URL`, `CALENDAR_URL`; optional `SECRET_KEY` (defaults to `dev`)
+- Code: `app.py` (routes), `db.py` (MongoDB operations), `services.py` (calls to the other services)
+
+**Run it with the rest of the app** from the repo root:
+
+```bash
+docker compose up --build web-app
+```
+
+**Test it:**
+
+```bash
+cd web-app
+python -m pytest
+```
+
 ### rotation-service
 
 Decides who does which chore on which day. Each chore is spread evenly across the week (2 times a week is Monday and Thursday), and each slot goes to the roommate who is free that day and has the fewest chores so far, with ties going alphabetically. Slots nobody is free for come back as `unassigned` so the web app can warn about them.
@@ -267,4 +288,12 @@ After adding them, click **Generate schedule** to assign the chores to roommates
 
 ## Example Configuration Files
 
+[.env.example](.env.example) contains the Docker Compose environment template:
+
+```dotenv
+MONGO_URI=mongodb://mongo:27017/chorecal
+ROTATION_URL=http://rotation-service:5001
+CALENDAR_URL=http://calendar-service:5002
+DOCKERHUB_USERNAME=your-dockerhub-username
+```
  
