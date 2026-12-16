@@ -29,17 +29,58 @@ a {
   color: #2c4a7a;
 }
 
-input {
-  padding: 5px;
+form {
+  background: white;
+  border: 1px solid #d9e0ea;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 8px 0;
 }
+form p {
+  margin: 8px 0;
+}
+label {
+  margin-right: 10px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"] {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #aab7cb;
+  border-radius: 4px;
+}
+input[type="checkbox"] {
+  margin-right: 2px;
+}
+
 button {
+  font: inherit;
   appearance: none;
   background-color: #eee;
   color: #222;
   border: 1px solid #aaa;
   border-radius: 4px;
-  padding: 5px 10px;
+  padding: 5px 12px;
+  cursor: pointer;
 }
+button:hover {
+  background-color: #e2e2e2;
+}
+button[type="submit"] {
+  background-color: #2c4a7a;
+  border-color: #2c4a7a;
+  color: white;
+}
+button[type="submit"]:hover {
+  background-color: #213a61;
+}
+
 .error {
-  color: #c0392b;
+  color: #a93226;
+  background: #fdecea;
+  border-radius: 4px;
+  padding: 8px 10px;
 }
+
