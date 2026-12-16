@@ -77,6 +77,47 @@ button[type="submit"]:hover {
   background-color: #213a61;
 }
 
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  background: white;
+  border: 1px solid #d9e0ea;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+li div {
+  margin-top: 6px;
+}
+li div button {
+  padding: 2px 10px;
+  font-size: 14px;
+}
+/* delete buttons are type="submit" too, keep them plain */
+li div button[type="submit"] {
+  background-color: #eee;
+  border-color: #aaa;
+  color: #a93226;
+}
+li div button[type="submit"]:hover {
+  background-color: #fdecea;
+}
+/* the delete forms are empty, they only exist so the Delete button can submit */
+form[id^="delete-"] {
+  display: none;
+}
+
+#code {
+  font-weight: bold;
+  background: white;
+  border: 1px dashed #2c4a7a;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
 .error {
   color: #a93226;
   background: #fdecea;
