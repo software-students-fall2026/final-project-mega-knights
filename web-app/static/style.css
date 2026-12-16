@@ -127,7 +127,6 @@ form[id^="delete-"] {
 
 .warning {
   background: #fff4dc;
-  border: 1px solid #e8c770;
   border-radius: 6px;
   padding: 4px 14px 10px;
   margin-bottom: 16px;
