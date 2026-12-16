@@ -49,3 +49,16 @@ def test_invalid_end_date():
 
     assert response.status_code == 400
     assert response.get_json()["error"] == "Invalid date format"
+
+def test_non_object_assignment():
+    client = create_app().test_client()
+
+    response = client.post("/links", json={
+        "assignments": ["invalid"],
+        "edit_url": "https://example.com/h/abc123",
+    })
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "Assignment must be an object"
+    )
