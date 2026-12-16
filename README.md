@@ -128,6 +128,94 @@ Bad requests get a `400` with an `error` message, for example `{"error": "chores
 
 An empty `roommates` list is allowed and returns every slot as `unassigned`.
 
+### calendar-service
+
+Generates recurring Google Calendar links from the assignments returned by the rotation service. Links are grouped by roommate, and each calendar event includes the household editing URL.
+
+- Port: `5002`
+- Environment variables: none
+- Code: `app.py` (routes), `gcal.py` (calendar links and recurrence rules), `validation.py` (request checks)
+
+**Run it with the rest of the app** from the repo root:
+
+```bash
+docker compose up --build calendar-service
+```
+
+**Run it on its own:**
+
+```bash
+cd calendar-service
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Then check it with `curl localhost:5002/health`, which returns `{"status": "ok"}`.
+
+**Test it:**
+
+```bash
+cd calendar-service
+python -m pytest --cov=. --cov-report=term-missing
+```
+
+CI runs the same tests and fails the build if coverage drops below 80%.
+
+**API**
+
+`GET /health` returns `{"status": "ok"}`.
+
+`POST /links` takes assignments and a household editing URL:
+
+```bash
+curl -X POST localhost:5002/links \
+  -H "Content-Type: application/json" \
+  -d '{
+    "assignments": [
+      {
+        "person": "alice",
+        "chore": "trash",
+        "day": "mon",
+        "start_date": "2026-12-14",
+        "end_date": "2027-01-31"
+      }
+    ],
+    "edit_url": "https://example.com/h/abc123"
+  }'
+```
+
+Example response with a shortened calendar URL:
+
+```json
+{
+  "links": {
+    "alice": [
+      {
+        "chore": "trash",
+        "day": "mon",
+        "url": "https://calendar.google.com/calendar/render?..."
+      }
+    ]
+  }
+}
+```
+
+Events are generated as recurring all-day events, starting on the first matching weekday on or after the start date.
+
+Bad requests get a `400` with an `error` message. That happens when:
+
+- the body is missing or is not valid JSON
+- `assignments` is not a list
+- an assignment contains missing or invalid fields
+- a weekday or date is invalid
+- the end date is before the start date
+- `edit_url` is missing or empty
+
+An empty assignments list is allowed and returns `{"links": {}}`.
+
+
 ## Setup and Run
 
 For a local build and run:
