@@ -1,5 +1,45 @@
 {% extends "base.html" %}
 
+{% macro roommate_form(action, name="", free_days=(), button="Add") %}
+<form action="{{ action }}" method="post">
+  <label>Name: <input type="text" name="name" value="{{ name }}" required></label>
+  <p>Days you're free:</p>
+  {% for day in days %}
+  <label><input type="checkbox" name="free_days" value="{{ day }}"{% if day in free_days %} checked{% endif %}> {{ day | capitalize }}</label>
+  {% endfor %}
+  <p><button type="submit">{{ button }}</button></p>
+</form>
+{% endmacro %}
+
+{% macro chore_form(action, chore, button) %}
+<form action="{{ action }}" method="post">
+  <label>Name: <input type="text" name="name" value="{{ chore.name }}" required></label>
+  <p>
+    <label>Times per week: <input type="number" name="times_per_week" min="1" max="7" value="{{ chore.times_per_week }}" required></label>
+  </p>
+  <p>
+    <label>Start date: <input type="date" name="start_date" value="{{ chore.start_date }}" required></label>
+  </p>
+  <p>
+    <label>End date: <input type="date" name="end_date" value="{{ chore.end_date }}" required></label>
+  </p>
+  <p><button type="submit">{{ button }}</button></p>
+</form>
+{% endmacro %}
+
+{% macro item_buttons(collection, item_id) %}
+{% set edit_id = "edit-" ~ item_id %}
+{% set delete_id = "delete-" ~ item_id %}
+<div>
+  <button type="button" aria-controls="{{ edit_id }}" aria-expanded="false" onclick="toggleEdit(this)">Edit</button>
+  <button type="submit" form="{{ delete_id }}">Delete</button>
+</div>
+<form id="{{ delete_id }}"
+      action="{{ url_for('delete_item', slug=household.slug, collection=collection, item_id=item_id) }}"
+      method="post" onsubmit="return confirm('Delete this item?')">
+</form>
+{% endmacro %}
+
 {% block content %}
 <h2>{{ household.name }}</h2>
 <p>household code: <span id="code">{{ household.slug }}</span></p>
@@ -10,12 +50,27 @@
     navigator.clipboard.writeText(code);
     document.getElementById("copy-button").innerText = "Copied!";
   }
+
+  function toggleEdit(button) {
+    var form = document.getElementById(button.getAttribute("aria-controls"));
+    form.hidden = !form.hidden;
+    button.setAttribute("aria-expanded", !form.hidden);
+  }
 </script>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
 <h3>Roommates</h3>
 {% if roommates %}
 <ul>
   {% for roommate in roommates %}
-  <li>{{ roommate.name }}: {{ roommate.free_days | join(", ") }}</li>
+  <li>
+    {{ roommate.name }}: {{ roommate.free_days | join(", ") }}
+    {{ item_buttons("roommates", roommate._id) }}
+    <div id="edit-{{ roommate._id }}" hidden>
+      {{ roommate_form(url_for('new_roommate', slug=household.slug, roommate_id=roommate._id), roommate.name, roommate.free_days, "Save") }}
+    </div>
+  </li>
   {% endfor %}
 </ul>
 {% else %}
@@ -26,7 +81,13 @@
 {% if chores %}
 <ul>
   {% for chore in chores %}
-  <li>{{ chore.name }}: {{ chore.times_per_week }} times/week ({{ chore.start_date }} to {{ chore.end_date }})</li>
+  <li>
+    {{ chore.name }}: {{ chore.times_per_week }} times/week ({{ chore.start_date }} to {{ chore.end_date }})
+    {{ item_buttons("chores", chore._id) }}
+    <div id="edit-{{ chore._id }}" hidden>
+      {{ chore_form(url_for('new_chore', slug=household.slug, chore_id=chore._id), chore, "Save") }}
+    </div>
+  </li>
   {% endfor %}
 </ul>
 {% else %}
@@ -34,37 +95,10 @@
 {% endif %}
 
 <h3>Add yourself</h3>
-{% if error %}
-<p class="error">{{ error }}</p>
-{% endif %}
-<form action="/h/{{ household.slug }}/roommates" method="post">
-  <label>Name:</label>
-  <input type="text" name="name" required>
-  <p>Days you're free:</p>
-  {% for day in days %}
-  <label><input type="checkbox" name="free_days" value="{{ day }}"> {{ day | capitalize }}</label>
-  {% endfor %}
-  <p><button type="submit">Add</button></p>
-</form>
+{{ roommate_form(url_for('new_roommate', slug=household.slug)) }}
 
 <h3>Add a chore</h3>
-<form action="/h/{{ household.slug }}/chores" method="post">
-  <label>Name:</label>
-  <input type="text" name="name" required>
-  <p>
-    <label>Times per week:</label>
-    <input type="number" name="times_per_week" min="1" max="7" required>
-  </p>
-  <p>
-    <label>Start date:</label>
-    <input type="date" name="start_date" required>
-  </p>
-  <p>
-    <label>End date:</label>
-    <input type="date" name="end_date" required>
-  </p>
-  <p><button type="submit">Add chore</button></p>
-</form>
+{{ chore_form(url_for('new_chore', slug=household.slug), {}, "Add chore") }}
 
 <h3>Generate schedule</h3>
 <form action="/h/{{ household.slug }}/generate" method="post">

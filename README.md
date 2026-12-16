@@ -137,7 +137,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open `http://localhost:5000`.
+Open `http://localhost:5050`.
 
 To pull and run Docker Hub images on a server, set `DOCKERHUB_USERNAME` in `.env`, then run:
 
