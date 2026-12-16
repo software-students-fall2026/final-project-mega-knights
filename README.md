@@ -7,7 +7,7 @@ Created so you can stop beefing with your roommates about why the trash has been
 One person makes a household / event and shares the link. Add chores and how often they happen. Everyone adds their name and the days they're free. Hit "Generate schedule" and the app splits everything up evenly and conveniently. Each person gets a Google Calendar link for their chores to easily add to their Google Calendars.
 Each household gets a code which they can use to reaccess the scheduler, to regenerate their schedules. This code / link to the scheduler is automatically added into their google calendar events.
 
-## Badges (note these don't exist yet)
+## Workflow status
 
 [![web-app](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/web-app.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/web-app.yml)
 [![rotation-service](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/rotation-service.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/rotation-service.yml)
@@ -15,9 +15,9 @@ Each household gets a code which they can use to reaccess the scheduler, to rege
 
 ## Docker Hub images
 
-- web-app: LINK TBD
+- web-app: https://hub.docker.com/r/khidirahmed/web-app
 - rotation-service: https://hub.docker.com/r/khidirahmed/rotation-service
-- calendar-service: LINK TBD
+- calendar-service: https://hub.docker.com/r/khidirahmed/calendar-service
 
 ## Team
 
@@ -227,6 +227,8 @@ docker compose up --build
 
 Open `http://localhost:5050`.
 
+Live deployment: [http://162.243.68.71:5050](http://162.243.68.71:5050).
+
 To pull and run Docker Hub images on a server, set `DOCKERHUB_USERNAME` in `.env`, then run:
 
 ```bash
@@ -243,6 +245,25 @@ docker compose ps
 - `DOCKERHUB_USERNAME`: username used for the three application image names.
 
 ## Starter Data
+
+No seed data is required; the database starts empty. From the home page, create a household, add roommates and chores, then click **Generate schedule**.
+
+For example, create a household and add these roommates with their available days:
+
+| Roommate | Free days |
+|---|---|
+| Alex | mon, tue, thu |
+| Bailey | tue, wed, fri |
+| Casey | mon, fri, sun |
+
+Add these chores with their weekly frequency and date range:
+
+| Chore | Times per week | Start date | End date |
+|---|---:|---|---|
+| Take out trash | 2 | 2026-12-16 | 2027-01-31 |
+| Wash dishes | 3 | 2026-12-16 | 2027-01-31 |
+
+After adding them, click **Generate schedule** to assign the chores to roommates on their free days.
 
 ## Example Configuration Files
 
