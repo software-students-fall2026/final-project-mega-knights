@@ -1,17 +1,15 @@
 # ChoreCal
 
+[![web-app](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/web-app.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/web-app.yml)
+[![rotation-service](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/rotation-service.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/rotation-service.yml)
+[![calendar-service](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/calendar-service.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/calendar-service.yml)
+
 ## Description 
 
 Created so you can stop beefing with your roommates about why the trash has been piled to the brim for two weeks.
 
 One person makes a household / event and shares the link. Add chores and how often they happen. Everyone adds their name and the days they're free. Hit "Generate schedule" and the app splits everything up evenly and conveniently. Each person gets a Google Calendar link for their chores to easily add to their Google Calendars.
 Each household gets a code which they can use to reaccess the scheduler, to regenerate their schedules. This code / link to the scheduler is automatically added into their google calendar events.
-
-## Workflow status
-
-[![web-app](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/web-app.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/web-app.yml)
-[![rotation-service](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/rotation-service.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/rotation-service.yml)
-[![calendar-service](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/calendar-service.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-mega-knights/actions/workflows/calendar-service.yml)
 
 ## Docker Hub images
 
@@ -58,7 +56,8 @@ python -m pytest
 
 ### rotation-service
 
-Decides who does which chore on which day. Each chore is spread evenly across the week (2 times a week is Monday and Thursday), and each slot goes to the roommate who is free that day and has the fewest chores so far, with ties going alphabetically. Slots nobody is free for come back as `unassigned` so the web app can warn about them.
+Algorithmically assigns roommates to which chores they have to do on which day.
+Each chore is spread evenly across the week (2 times a week is Monday and Thursday), and each slot goes to the roommate who is free that day and has the fewest chores so far, with ties going alphabetically. Slots nobody is free for come back as `unassigned` so the web app can warn that they are not assigned. 
 
 - Port: `5001`
 - Environment variables: none
@@ -273,9 +272,9 @@ For example, create a household and add these roommates with their available day
 
 | Roommate | Free days |
 |---|---|
-| Alex | mon, tue, thu |
-| Bailey | tue, wed, fri |
-| Casey | mon, fri, sun |
+| Aaron | mon, tue, thu |
+| Bob | tue, wed, fri |
+| Charlie | mon, fri, sun |
 
 Add these chores with their weekly frequency and date range:
 
