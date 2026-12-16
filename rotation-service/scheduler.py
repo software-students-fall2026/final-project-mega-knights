@@ -18,21 +18,18 @@ def spread_slots(times_per_week):
 
 
 def assign(roommates, chores):
-    """Split chores across roommates, one slot at a time.
+    """Assign chores using preferred weekdays and roommate availability.
 
-    roommates: [{"name": str, "free_days": ["mon", ...]}]
-    chores: [{"name": str, "times_per_week": int,
-              "start_date": str, "end_date": str}]
-
-    Each slot from spread_slots goes to the roommate who is free that day and
-    has the fewest slots so far, with ties broken by name. Slots nobody is
-    free for go in "unassigned". Start and end dates pass through untouched.
+    If nobody is available on a preferred day, try the next available
+    weekday. Each chore can only be assigned once per weekday.
     """
     counts = {r["name"]: 0 for r in roommates}
     assignments = []
     unassigned = []
 
     for chore in chores:
+        used = set()
+
         for day in spread_slots(chore["times_per_week"]):
             slot = {
                 "chore": chore["name"],
@@ -40,10 +37,31 @@ def assign(roommates, chores):
                 "start_date": chore["start_date"],
                 "end_date": chore["end_date"],
             }
-            free = [r["name"] for r in roommates if day in r["free_days"]]
+
+            start = DAYS.index(day)
+            free = []
+
+            for i in range(7):
+                candidate = DAYS[(start + i) % 7]
+
+                if candidate in used:
+                    continue
+
+                free = [
+                    r["name"] for r in roommates
+                    if candidate in r["free_days"]
+                ]
+
+                if free:
+                    slot["day"] = candidate
+                    break
+
             if not free:
                 unassigned.append(slot)
                 continue
+
+            used.add(slot["day"])
+
             person = min(free, key=lambda name: (counts[name], name))
             counts[person] += 1
             assignments.append({**slot, "person": person})

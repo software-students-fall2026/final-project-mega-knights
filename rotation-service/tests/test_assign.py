@@ -89,3 +89,54 @@ def test_dates_pass_through_per_chore():
     result = assign(people("adil"), chores)
     dates = [(a["chore"], a["start_date"], a["end_date"]) for a in result["assignments"]]
     assert dates == [("trash", "2026-12-14", "2027-01-31"), ("dishes", "2027-02-01", "2027-05-15")]
+
+def test_weekly_chore_moves_to_available_day():
+    roommates = people(
+        "pope", free_days=["tue", "wed", "thu"]
+    )
+
+    result = assign(roommates, [chore("trash", 1)])
+
+    assert who_did(result) == [
+        ("trash", "tue", "pope")
+    ]
+    assert result["unassigned"] == []
+
+
+def test_multiple_slots_move_to_available_days():
+    roommates = people(
+        "pope", free_days=["tue", "wed", "thu"]
+    )
+
+    result = assign(roommates, [chore("trash", 2)])
+
+    assert who_did(result) == [
+        ("trash", "tue", "pope"),
+        ("trash", "thu", "pope"),
+    ]
+    assert result["unassigned"] == []
+
+
+def test_rescheduling_prevents_duplicate_days():
+    roommates = people("pope", free_days=["wed"])
+
+    result = assign(roommates, [chore("trash", 2)])
+
+    assert who_did(result) == [
+        ("trash", "wed", "pope")
+    ]
+    assert len(result["unassigned"]) == 1
+
+
+def test_rescheduling_wraps_to_earlier_weekday():
+    roommates = people(
+        "pope", free_days=["tue", "wed"]
+    )
+
+    result = assign(roommates, [chore("trash", 2)])
+
+    assert who_did(result) == [
+        ("trash", "tue", "pope"),
+        ("trash", "wed", "pope"),
+    ]
+    assert result["unassigned"] == []
